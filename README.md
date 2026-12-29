@@ -2,7 +2,7 @@
 
 <div align="center">
 
-# 知安 · 家庭用药与健康档案
+# 知安 · 用药与健康档案
 
 **[下载 Android 安装包 · 0.68 Beta](https://github.com/fouverqwe/ZhiAn-Releases/releases/download/v0.68-beta/ZhiAn-0.68-beta.apk)**　 · 　[版本记录](https://github.com/fouverqwe/ZhiAn-Releases/releases)　 · 　[使用反馈](https://github.com/fouverqwe/ZhiAn-Releases/issues)
 
