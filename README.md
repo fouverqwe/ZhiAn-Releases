@@ -8,6 +8,8 @@
 
 Android 7.0 及以上　｜　ARM64　｜　约 17.2 MiB　｜　日常功能可离线使用
 
+[浏览发布源码](source/)　 · 　[下载 0.68 Beta 源码 ZIP](https://github.com/fouverqwe/ZhiAn-Releases/releases/download/v0.68-beta/ZhiAn-0.68-beta-source.zip)　 · 　[构建与测试说明](source/README.md)
+
 </div>
 
 家里人共用一个药箱，服药计划和体检记录各自分开。早上看今天还有哪几次药没吃，出门前查一盒药还能用多久，复诊时把上几次化验结果放在一张图里看。无需注册，数据保存在当前手机。
@@ -90,4 +92,4 @@ Get-FileHash .\ZhiAn-0.68-beta.apk -Algorithm SHA256
 
 </details>
 
-此仓库提供知安 Android 测试版下载与使用说明。安装包包含第三方识别组件、模型和已编译依赖。反馈时请附手机型号、Android 版本和复现步骤，截图请遮挡姓名、病历及密钥。
+此仓库提供知安 Android 测试版、使用说明和已发布版本的源码快照。0.68 Beta 的源码在首次发布后补充，请使用上方独立源码包。构建时需自行准备二进制依赖。安装包包含第三方识别组件、模型和已编译依赖。反馈时请附手机型号、Android 版本和复现步骤，截图请遮挡姓名、病历及密钥。

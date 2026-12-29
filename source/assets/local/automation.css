@@ -1,0 +1,63 @@
+.prefs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.prefs article,.prefs .prefLink{margin:0;box-shadow:var(--edge);background:var(--paper);border-radius:var(--card);padding:15px 16px}
+.prefs h3,.prefs .prefLink{font-size:1.03em;font-weight:650;margin:0;color:var(--ink)}
+.prefs .prefLink,.prefs .startupRow{display:flex;align-items:center;gap:7px;min-height:56px}
+.prefs .prefLink small{font-weight:400;margin-left:auto}.prefLink svg{margin-left:auto;color:var(--muted)}.prefLink small+svg{margin-left:0}
+.prefs .startupRow{justify-content:space-between;padding-block:7px}
+#startupOpen{font-size:.88em;min-height:44px;padding:7px 16px;border-radius:24px}
+.prefs .permissionCard{padding:0;overflow:hidden}.permissionLinks{display:grid;grid-template-columns:repeat(3,1fr)}
+.permissionLinks button{position:relative;background:none;padding:6px 1px;min-height:55px;color:var(--ink);font-weight:550;font-size:.94em}
+.permissionLinks button+button:before{content:'';position:absolute;left:0;top:30%;height:40%;border-left:1px solid #cbdad6}
+.permissionLinks button:focus-visible{outline-offset:-3px}.permissionCard .warn{margin:0 10px 10px;padding:6px 10px;font-size:.97em}
+.permissionCard #permission.granted{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.backupCard>small,#autoCloud{font-size:.8em;line-height:1.55;margin-top:6px}
+#autoCloud[hidden]{display:none}.backupCard .actions{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px}
+.backupCard .actions button{font-weight:550;padding:6px 1px;font-size:min(.86em,4vw);background:#edf5f2}
+.prefs .version{padding:0 3px 4px;font-size:.78em}.prefs .amsCard{padding-bottom:3px}.amsCard #autoCloud{margin:0 0 10px}
+.amsRow{margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:10px 0;cursor:pointer}
+@media(max-width:360px){.prefs article,.prefs .prefLink{padding-inline:12px}.prefs .permissionCard{padding-inline:0}.permissionLinks button{font-size:.84em}.backupCard .actions{gap:4px}.prefs .amsText b{font-size:.88em}}
+.amsRow+.amsRow{border-top:1px solid var(--line)}
+.amsText{min-width:0;display:flex;flex-direction:column;gap:3px}
+.amsText b{font-size:.96em;line-height:1.4}
+.amsText small{white-space:pre-line;line-height:1.5}
+.amsToggle{position:relative;flex:none;width:50px;height:30px;display:block}
+.amsSwitch{position:absolute;inset:-7px 0;z-index:2;width:50px;height:44px;margin:0;padding:0;border:0;border-radius:15px;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:pan-y}
+.amsTrack{position:absolute;inset:0;display:block;border-radius:15px;background:#b9c3c0;box-shadow:inset 0 0 0 1px #0000000f}
+.amsKnob{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0000003d,0 0 1px #0000002e;transform-origin:center}
+.amsSwitch:checked+.amsTrack{background:var(--main)}
+.amsSwitch:checked+.amsTrack .amsKnob{transform:translateX(20px)}
+.amsSwitch:focus-visible+.amsTrack{outline:2px solid var(--main);outline-offset:2px}
+.amsSwitch:active+.amsTrack .amsKnob{box-shadow:0 3px 7px #0000004a,0 0 1px #0000002e}
+.amsNote{display:block;margin-top:8px;line-height:1.55}
+.recordTag{display:inline-block;padding:1px 6px;margin-left:6px;border-radius:6px;font-size:.76em;font-weight:600;vertical-align:middle}
+.recordTag.manual{background:#eef3f2;color:#526965}
+.recordTag.auto{background:var(--soft);color:var(--main)}
+
+
+/* The same scroller and card heights are retained while selecting and restoring. */
+#sheet>form#trashList{display:flex;flex-direction:column;overflow-anchor:none;padding-bottom:0}
+#trashList>*{flex:none}
+#sheet>form#trashList>.pageBar.row:first-child{grid-template-columns:68px minmax(0,1fr) 68px}
+#trashList #trashMode{grid-area:1/3;justify-self:end;width:64px;color:var(--main);white-space:nowrap}
+.binHint{padding:0 3px 2px}
+#trashRows{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.binCard{position:relative;padding:14px 15px 5px;margin:10px 0}
+.binTitle,.binFoot{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.binTitle b{min-width:0;line-height:1.4}.binAge{white-space:nowrap;flex:none;font-size:.8em}.binAge.soon,.binError{color:var(--danger);font-weight:600}
+.binDetail,.binError{margin-top:4px}.binDetail{line-height:1.5}
+.binFoot{border-top:1px solid var(--line);margin-top:11px;align-items:center;gap:4px}
+.binFoot>small{font-size:.78em;text-wrap:balance}.binFoot time{white-space:nowrap}.binActions{display:flex;flex:none;margin-right:-8px;gap:2px}
+.binActions button{padding:6px 9px;min-height:44px;background:transparent;font-size:.88em}
+.binActions button:active{background:var(--soft)}.binActions .danger:active{background:#fff0ed}
+.choosing .binActions{visibility:hidden}
+.binPick{position:absolute;inset:0;width:100%;border-radius:inherit;background:transparent;padding:0}
+.binPick span{position:absolute;right:15px;bottom:15px;width:24px;height:24px;border:1.6px solid #709089;border-radius:50%;display:grid;place-items:center}
+.picked{background:#eaf6f1;box-shadow:inset 0 0 0 1.5px var(--main)}
+.picked .binPick span{background:var(--main);border-color:var(--main)}
+.picked .binPick span:before{content:'';width:10px;height:5px;border:solid var(--paper);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.binBar{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:auto 1fr 1.25fr;gap:8px;align-items:center;padding:10px 16px max(10px,env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);margin:auto -18px 0}
+.binBar button{min-height:46px;white-space:nowrap;padding:6px 9px}
+#trashAll{background:transparent;min-width:5.4em;padding-inline:3px}
+#trashList button:focus-visible{outline:2px solid var(--main);outline-offset:1px}
+@media(max-width:360px){.binBar{padding-inline:10px;gap:6px}.binCard{padding-inline:12px}.binActions button{padding-inline:6px}.binActions{margin-right:-5px}.binFoot>small{max-width:7em}}
+@media(prefers-reduced-motion:no-preference){.binCard,.binPick span{transition:background-color .14s ease-out}.binBar:not([hidden]){animation:binShow .17s ease-out backwards}@keyframes binShow{from{transform:translateY(14px);opacity:0}}}

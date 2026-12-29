@@ -1,0 +1,99 @@
+/* finesse · h5 + product · Apple app · retain 知安 teal and system type */
+.doseCard.logged{position:relative;overflow:hidden}.hero{position:relative}
+.progressStep{position:absolute;background:#438d83;border-radius:0 8px 8px 0;transform-origin:right;pointer-events:none}
+.doseStamp{position:absolute;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;font-weight:650;font-size:.92em;color:var(--main);background:#c7efde;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .doseCard .takeDose:active{transform:scale(.96)}
+ .doseStamp{animation:doseConfirm 405ms ease-out both}
+ .doseStamp svg{animation:checkPop 255ms cubic-bezier(.21,.72,.33,1) both}
+ .doseStamp path{stroke-dasharray:1;animation:drawCheck .22s .06s ease-out both}
+ @keyframes doseConfirm{0%{transform:scale(.96)}32%{transform:scale(1.012)}55%,69%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px) scale(.94)}}
+ @keyframes checkPop{0%{transform:scale(.45)}63%{transform:scale(1.04)}100%{transform:none}}
+ @keyframes drawCheck{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+/* An inset circle sits inside the larger touch target. */
+.pageBar>button.barBack,.pageBar>button.barPlus,.trendLink,.trendHead .trendLink{
+ display:grid;place-items:center;position:relative;background:transparent;color:var(--ink);padding:0;border-radius:50%;width:44px;height:44px;flex:none;isolation:isolate
+}
+.pageBar>button.barBack,.pageBar>button.barPlus{width:48px;height:48px;justify-self:start}
+.pageBar>button.barPlus{grid-area:1/3;justify-self:end;color:var(--paper)}
+.barBack:before,.barPlus:before,.trendLink:before{content:'';position:absolute;inset:7px;border-radius:50%;z-index:-1;background:#eff4f2}
+.barBack:before{border:1px solid #cbdad6;background:var(--paper)}.barPlus:before{background:var(--main)}
+.barBack svg{width:21px;height:21px;stroke-width:2.3}.barPlus svg{width:22px;height:22px}
+#sheet>form>.pageBar.row:first-child,.metricPage main>.pageBar.row:first-child{min-height:58px;padding-inline:10px;background:#f6f8f7;border-bottom:0}
+.pageBar.row::after{content:'';position:absolute;bottom:0;left:14px;right:14px;height:1px;background:#cfddd8;pointer-events:none}
+#sheet>form>.pageBar.row:first-child h2,.metricPage .pageBar h1{font-weight:650;font-size:1.16em;letter-spacing:.01em;line-height:1.3}
+.pageBar button:focus-visible,.trendLink:focus-visible,.panelResult:focus-visible,.recordMore:focus-visible{outline:2px solid var(--main);outline-offset:1px}
+.trend,.metricIndexItem{cursor:pointer}
+/* WebView paints its blue tap overlay on clickable articles; ours has its own teal press feedback. */
+.trend,.trend *,.metricIndexItem,.metricIndexItem *{-webkit-tap-highlight-color:transparent}
+.trend{overflow:hidden;touch-action:pan-y pinch-zoom}
+.trendLink:before{inset:8px;background:#f0f4f3}.trendLink svg{pointer-events:none}
+.trendHead .trendLink,.trend.row .trendLink{margin-right:-7px}.trendHead{flex-wrap:nowrap;gap:6px}.trendHead b{min-width:0}.trendHead .latest{min-width:0;max-width:56%;line-height:1.25}
+.trendHead .latest em{line-height:1.25}
+.tapWave{position:absolute;pointer-events:none;border-radius:50%;background:var(--main);transition:none!important}
+.pinLayer button{min-width:62px;min-height:44px;padding:9px 14px;font-size:.9em}
+@media (hover:hover) and (pointer:fine){
+ .trend:not(.pinOpen):not(.pressed):hover{outline:1px solid #75b9ab;outline-offset:-1px;box-shadow:0 6px 18px #123e3820}
+ .trend:not(.pinOpen):hover .trendLink:before{background:#dbefe9}
+}
+.trend.pressed{background-color:#e6f1ed}
+@media (prefers-reduced-motion:no-preference){
+ .trend{transition:box-shadow .12s ease,background-color .09s ease}
+ .trend.pressed{transform:scale(.99);transition:none}
+ @media (hover:hover) and (pointer:fine){.trend:not(.pinOpen):not(.pressed):hover{transform:translateY(-2px)}}
+}
+.metricIndexItem{padding:11px 12px 11px 16px}.metricIndexItem:active{background:var(--soft)}
+.metricSummary{gap:8px}.metricSummary small{flex:none}
+#scanViewer>.pageBar.row{display:grid;grid-template-columns:60px 1fr 60px;gap:0;position:relative;background:#102b29;color:white;padding:4px 10px;min-height:58px}
+#scanViewer>.pageBar.row::after{background:#42615e}
+#scanViewer .pageBar h2{grid-area:1/2;margin:0;font-size:1.16em;text-align:center}
+#scanViewer .pageBar [data-scan=zoom]{grid-area:1/3;justify-self:end;width:60px;padding:0;color:#b2ebdf}
+/* The title and the dock are separate sticky layers of one native scroller. */
+.metricPage main.detailScreen{overflow-anchor:none;overscroll-behavior-y:none;scroll-padding-top:calc(var(--bar-height,58px) + var(--strip-height,72px) + 6px)}
+.metricPage main.detailScreen>.pageBar.row:first-child{margin-bottom:0}
+.trendDock{position:sticky;z-index:5;top:var(--bar-height,58px);margin:0 -18px;padding:12px 18px 0;background:#f6f8f7;--fold:0}
+.detailPanel,.metricRecord{--accent:var(--main);border-radius:var(--card);background:var(--paper);box-shadow:var(--edge)}
+.detailPanel.high,.metricRecord.high{--accent:#c72134}.detailPanel.low,.metricRecord.low{--accent:#8127b3}
+.detailPanel{overflow:hidden;padding:0 14px}.detailPanel .graph{margin:0}.detailGraph{overflow:hidden;opacity:calc(1 - var(--fold)*1.2)}
+.detailGraph .graph{transform-origin:50% 0;transform:scaleY(calc(1 - var(--fold)*.46))}
+.panelResult,.panelResult:disabled{background:transparent;border-radius:0;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:54px;text-align:left;font-size:1em;padding:7px 0;opacity:1}
+.panelResult .latest{font-size:1.15em;line-height:1.35;min-width:0}.panelResult .latest em,.recordResult .latest em{font-style:normal;color:inherit;font-weight:500}
+.panelResult small{font-weight:400;line-height:1.4;font-size:.78em;max-width:44%;flex:none;text-align:right;opacity:clamp(0,calc(var(--fold,0)*2 - 1),1)}
+.panelResult small span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panelResult:enabled:active{box-shadow:none!important}.panelResult:focus-visible{outline-offset:-2px}
+.chartDates{gap:4px}.chartDates span:first-child,.chartDates span:last-child{white-space:nowrap}.chartDates span:nth-child(2){text-align:center}
+.detailGraph .chartDates{margin:5px 0 11px;font-size:.75em;line-height:1.35}
+.detailMeta{margin:0;min-height:0;overflow:hidden;align-items:flex-start;padding:0 3px;opacity:calc(1 - var(--fold)*1.8)}
+.detailMeta span{padding:9px 0 1px}.detailMeta span:last-child{white-space:nowrap;flex:none}
+.metricRows{display:flow-root;min-height:calc(100% - var(--bar-height,58px) - var(--strip-height,72px) + 2px)}
+.metricRecord{padding:0 15px 13px;line-height:1.4}.metricRecord .recordMore{margin-right:-10px;padding:0;width:44px;background:transparent;display:grid;place-items:center;color:var(--muted)}
+.recordMore[aria-expanded=true]{color:var(--main);background:var(--soft)}
+.recordResult{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}.recordResult>*{min-width:0}.recordResult small{margin-left:auto;font-size:.76em}
+.recordMemo{margin-top:6px;white-space:pre-wrap}.recordOptions[hidden]{display:none}.recordOptions{border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:360px){.detailGraph .chartDates,.trend .chartDates{font-size:.68em}.trendHead{gap:4px}.recordResult{gap:4px 7px}.detailPanel{padding:0 10px}.panelResult .latest{font-size:1.05em}.metricRecord{padding-inline:12px}}
+
+/* Keep the shortcut in the progress line, with a full finger target. */
+.hero .progressInfo{min-height:24px;flex-wrap:wrap;row-gap:12px}
+.hero .nextPending{display:inline-flex;align-items:center;gap:3px;min-height:48px;margin:-12px -8px -12px 0;padding:0 8px;background:transparent;color:#fff;font-size:.85em;font-weight:600}
+.hero .nextPending:focus-visible,header select:focus-visible{outline:2px solid white!important;outline-offset:-3px}
+.hero .nextPending:enabled:active{opacity:1;background:#ffffff20;box-shadow:none}
+.doseCard:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.doseCard time,.hero .big,.nextPending,.latest strong{font-variant-numeric:tabular-nums}
+.doseCard .actions button,.doseCard.logged button,.planCard .actions button{min-height:48px}
+#sheet .fieldIssue{display:block;color:#923719;margin:4px 0 10px;font-size:.88em;line-height:1.45;grid-column:1/-1}
+#sheet [aria-invalid=true]{border-color:#ab4123;outline:1px solid #ab4123;outline-offset:-1px}
+#sheet input,#sheet textarea,#sheet select{caret-color:var(--main);scroll-margin-block:72px}
+::selection{background:#c4ebde;color:#123e38}
+@media(prefers-reduced-motion:no-preference){
+ .doseCard .takeDose:active{transform:scale(.985)}
+ .doseCard .actions button,.planCard button{transition:background-color 100ms ease-out,transform 100ms ease-out}
+ .doseCard .actions button:active,.planCard button:active{transition:none}
+}
+
+/* The same header box fills both strips, including cloned exit pages. */
+body>header{padding-top:calc(10px + var(--status-top,0px));min-height:calc(62px + var(--status-top,0px))}
+#sheet>form:not(.halfForm)>.pageBar.row:first-child,.metricPage main>.pageBar.row:first-child{padding-top:var(--status-top,0px);min-height:calc(58px + var(--status-top,0px))}
+#sheet:not(.halfPage):not(.planOverlay),.metricPage main:not(.detailScreen){scroll-padding-top:calc(62px + var(--status-top,0px))}
+#scanViewer{padding-top:var(--status-top,0px)}
+#sheet>form.halfForm{max-height:calc(100% - var(--status-top,0px));min-height:min(calc(100% - var(--status-top,0px)),396px)}

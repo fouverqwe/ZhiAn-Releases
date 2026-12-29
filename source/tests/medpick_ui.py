@@ -1,0 +1,13 @@
+from pathlib import Path
+import os,zipfile
+from playwright.sync_api import sync_playwright
+os.chdir(Path(__file__).resolve().parents[1])
+with zipfile.ZipFile('MedBook-local.apk') as z:
+ for n in z.namelist():
+  if n.startswith('assets/local/'):z.extract(n,'out/pick-test')
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel='msedge');p=b.new_page(viewport={'width':393,'height':873},has_touch=True,offline=True);p.set_default_timeout(3000);ev=p.evaluate
+ errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+ p.add_init_script('''window.Phone={load:()=>localStorage.medbook||'',save:s=>{localStorage.medbook=s;return ''},alerts:()=>true,exact:()=>true}''');p.goto(Path('out/pick-test/assets/local/index.html').resolve().as_uri())
+ ev('''db=fresh();db.meds=['氯雷他定片（息斯敏）','氯雷他定片（雪苏）','碘伏','布洛芬缓释胶囊','三黄片','维生素 C 片','创可贴','阿莫西林胶囊','非布司他片','蒙脱石散','地奈德乳膏','风油精'].map((name,i)=>({id:'m'+i,name,count:'8',unit:['片','片','瓶','粒','片','片','片','粒','片','袋','支','瓶'][i],box:i%2?'随身药箱':'家庭药箱',spec:i<2?'10 mg':'',low:'0'}));commit()''')
+ p.tap('[data-id=plans]');p.tap('[data-plan=daily]');p.fill('[name=name]','氯雷他');assert p.locator('.medHints strong').count()==2 and '地氯雷他定' in p.inner_text('.medHints');p.screenshot(path='out/hints44.png');p.locator('.medHints button').nth(1).tap();assert p.input_value('[name=med]')=='m1' and p.inner_text('#doseUnit')=='片';p.fill('[name=dose]','1');p.fill('[name=name]','氯雷他');assert not p.input_value('[name=med]') and not p.input_value('[name=dose]');p.locator('.medHints button').nth(2).tap();assert not p.input_value('[name=med]');p.tap('.medOpen');p.wait_for_timeout(250);p.screenshot(path='out/box44.png');assert ev("$('.medChoices').scrollHeight>$('.medChoices').clientHeight");p.locator('.medTabs button',has_text='随身药箱').tap();assert p.locator('.medChoices button').count()==6;p.fill('#medDrawer input','雪苏');p.tap('.medChoices button');p.tap('.medOK');assert p.input_value('[name=med]')=='m1';p.tap('.medOpen');ev('goBack()');assert p.input_value('[name=med]')=='m1';p.fill('[name=dose]','1');p.fill('[name=times]','0830');p.tap('[type=submit]');assert ev('db.plans[0].med==="m1"');p.tap('[data-a=check]');assert ev('med("m1").count==="7"&&med("m0").count==="8"');p.tap('[data-a=edit]');p.tap('.medBinding button');assert not p.input_value('[name=med]');p.set_viewport_size({'width':320,'height':440});p.tap('.medOpen');p.fill('#medDrawer input','无结果');assert p.is_disabled('.medOK') and ev("$('.medChoices').clientHeight>70");assert not errors,errors;print('PASS suggestions, local and stock, picker filter, unlink, back, stock, narrow screen');b.close()

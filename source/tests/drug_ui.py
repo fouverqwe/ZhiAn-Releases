@@ -1,0 +1,33 @@
+from pathlib import Path
+import os,zipfile
+from playwright.sync_api import sync_playwright
+os.chdir(Path(__file__).resolve().parents[1])
+with zipfile.ZipFile('MedBook-local.apk') as z:
+ for n in z.namelist():
+  if n.startswith('assets/local/'):z.extract(n,'out/drug-test')
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel='msedge');p=b.new_page(viewport={'width':375,'height':812},has_touch=True);p.set_default_timeout(2500);p.context.set_offline(True);errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.on('dialog',lambda d:d.accept())
+ p.add_init_script('''window.calls=[];window.lookups=[];window.Phone={load:()=>localStorage.medbook||'',save:s=>{localStorage.medbook=s;return ''},alerts:()=>true,exact:()=>true,visionStatus:()=>JSON.stringify({service:'ds',ds:true}),scan:(camera,t)=>{window.photoToken=t;window.camera=camera},clearPages:()=>{},stopAI:()=>{},drugLeaflet:(token,s,data)=>lookups.push({token,data}),drugAI:(token,service,page,prompt)=>calls.push({token,service,page,prompt})}''')
+ p.goto(Path('out/drug-test/assets/local/index.html').resolve().as_uri());ev=p.evaluate
+ def tap(a):p.locator('[data-a="'+a+'"]').first.tap()
+ def reply(a):ev('report=>receive("drugAI",JSON.stringify({token:calls.at(-1).token,ok:true,report}))',a);assert not errors,errors
+ def photo():ev('''receive('scanPage',JSON.stringify({token:photoToken,id:'pic',words:[['注意事项',0,0,18,60],['请避光',0,25,18,60]]}));receive('scanEnd',photoToken+'|')''');assert not errors,errors
+ ev('''db=fresh();db.meds=['氯雷他定片','已过期药','零库存','别处药'].map((name,i)=>({name,id:'m'+i,box:i===3?'外出':'家里',category:'自定义',spec:'10mg',memo:'隐私备注',count:i===2?'0':'10',unit:'片',low:'1',expiry:i===1?'2020-01-01':'2030-01-01'}));localStorage.medbook=JSON.stringify(db)''');p.reload();p.tap('nav [data-id="1"]');p.select_option('#boxFilter','家里');p.fill('#search','氯雷');assert ev('!calls.length&&document.querySelectorAll("#results article").length===1');tap('drugSwitch');p.fill('#search','鼻痒打喷嚏');assert ev('!calls.length');p.press('#search','Enter');assert ev('calls.length===1&&!calls[0].prompt.includes("氯雷他定片")')
+ for i,q in enumerate(['症状持续了多久？','有没有发热？','是否有药物过敏史？']):
+  reply(dict(urgent=False,question=q,options=['一天','两天'] if not i else ['有','没有']))
+  assert p.locator('.consult').count()==1 and q in p.inner_text('.consult');p.tap('#consultNext');assert ev('calls.length')==i+1
+  p.locator('.consult label').nth(1).tap()
+  if not i:ev("$('#toast').hidden=true");p.screenshot(path='out/consult37.png')
+  p.tap('#consultNext');assert not p.locator('.consult').count() and '两天' in ev('calls.at(-1).prompt')
+ ev('calls.splice(0,3)');assert ev('calls.length===1&&calls[0].prompt.includes("氯雷他定片")&&!/已过期药|零库存|别处药|隐私备注/.test(calls[0].prompt)');reply(dict(urgent=False,items=[dict(id=0,reason='可能与过敏性鼻炎相关',caution='核对说明书'),dict(id=1,reason='不应展示',caution='x')]))
+ assert p.locator('.drugHit').count()==1 and not p.is_visible('#categories') and p.locator('#drugAnswer .stockCard').count()==1 and not p.locator('.drugAsk,[data-a=drugSearch]').count();p.screenshot(path='out/drug-search28.png');p.tap('#drugAnswer .stockDots');assert p.is_visible('#drugAnswer .showMenu .danger');p.tap('header b');p.fill('#search','呼吸困难');p.press('#search','Enter');assert ev('calls.length===1') and '120' in p.inner_text('#drugAnswer');tap('drugSwitch');tap('add');assert not p.locator('[name=code]').count() and '家庭共用' not in p.inner_text('#sheet');tap('drugPhoto');p.tap('#drugCamera');assert ev('camera');photo();assert ev('calls[1].page==="pic"');reply(dict(name='测试药品',unit='袋',spec='5g×10袋',indications='包装上的适应症',cautions='包装上的注意事项',category='感冒呼吸道用药'));assert p.input_value('[name=unit]')=='袋' and p.input_value('[name=category]')=='感冒呼吸道用药' and ev('db.meds.length===4');p.screenshot(path='out/drug-add25.png');tap('drugPhoto');ev("$('#toast').hidden=true");p.screenshot(path='out/album28.png');p.tap('#drugAlbum');assert not ev('camera');photo();reply(dict(name='测试药品',unit='袋',strength='5 g',countPerBox=10,indications='包装原文',cautions='',category='感冒呼吸道用药'));assert ev('lookups.length===1');ev('''receive('drugAI',JSON.stringify({token:lookups[0].token,ok:true,report:{indications:'不可覆盖',cautions:'说明书摘录示例',cautionsRef:{title:'测试药品说明书',url:'https://example.org/demo'}}}))''');p.tap('#deleteLayer .restoreCheck');assert p.input_value('[name=spec]')=='5g×10袋' and '包装原文' in p.input_value('[name=memo]') and '说明书摘录示例' in p.input_value('[name=memo]') and 'example.org' in p.input_value('[name=memo]');tap('drugText');photo();assert '请避光' in p.input_value('#ocrDraft');p.tap('#drugReview .primary');assert p.input_value('[name=memo]').endswith('请避光') and ev('calls.length===3');p.tap('form [type=submit]');assert ev('db.meds[0].name==="测试药品"');tap('manageBoxes');ev('Promise.allSettled(sheet.getAnimations().map(a=>a.finished))');assert p.locator('.catRow').count()==11;p.screenshot(path='out/drug-sort25.png');h=p.locator('.dragCat').first.bounding_box();dest=p.locator('.dragCat').nth(2).bounding_box();x=h['x']+15;y=h['y']+20;cdp=p.context.new_cdp_session(p)
+ def touch(kind,yy):cdp.send('Input.dispatchTouchEvent',{'type':'touch'+kind,'touchPoints':[] if kind=='End' else [{'x':x,'y':yy}]})
+ touch('Start',y);p.wait_for_timeout(500);touch('Move',dest['y']+35);p.wait_for_timeout(100);touch('End',0);p.wait_for_timeout(100);
+ assert ev('db.boxes[0].categories[2]==="自定义"'),ev('db.boxes[0].categories');p.reload();assert ev('db.boxes[0].categories[2]==="自定义"');p.tap('nav [data-id="1"]');tap('add')
+ for strength,count,unit,expected in [('10mg',24,'片','10mg×24片'),('0.25g',12,'粒','0.25g×12粒'),('',50,'个','50个')]:
+  before=ev('lookups.length');tap('drugPhoto');p.tap('#drugAlbum');photo();reply(dict(name='模拟包装',unit=unit,strength=strength,countPerBox=count,category='医疗工具' if not strength else '其他'))
+  assert ev('lookups.length')==before+int(bool(strength))
+  if strength:ev("receive('drugAI',JSON.stringify({token:lookups.at(-1).token,ok:false}))")
+  if before:p.tap('#deleteLayer .restoreCheck')
+  assert p.input_value('[name=spec]')==expected and '未识别' in p.input_value('[name=memo]')
+ assert ev('lookups.length===2');tap('drugPhoto');p.tap('#drugAlbum');photo();reply(dict(name='示例片',unit='片',strength='5mg',countPerBox=12,cautions='包装原文',category='其他'));ev("""receive('drugAI',JSON.stringify({token:lookups.at(-1).token,ok:true,report:{indications:'同药用途摘录',indicationsRef:{title:'示例片的作用有哪些',url:'https://example.org/qa'}}}))""");p.tap('#deleteLayer .restoreCheck');memo=p.input_value('[name=memo]');assert all(t in memo for t in ['同药用途摘录','包装原文','示例片的作用有哪些','https://example.org/qa']);assert not errors,errors;print('PASS local search, scope, urgent, photo draft, OCR append, 10 presets, reorder and persistence');b.close()
